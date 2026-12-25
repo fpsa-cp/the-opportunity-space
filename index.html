@@ -15,18 +15,380 @@
 <section class="about" id="about"><div class="aboutbox"><div class="eyebrow">About the platform</div><h2>Opportunities, in one place.</h2><p>The Opportunity Space brings relevant opportunities together so pharmacy students can discover them more easily, explore what fits their interests, and take the next step with confidence.</p></div><div class="aboutnote"><strong>Built around the student experience</strong><p>Opportunities may include online sessions, in-person events, conferences, internships, jobs, surveys, and more as the community grows.</p></div></section></main>
 <footer class="footer"><div class="wrap">FPSA Opportunities Community · The Opportunity Space <span style="float:right">Prototype preview · Sample content</span></div></footer>
 <div class="modalback" id="modalback"><div class="modal"><div class="modalhead"><h2 id="modalTitle"></h2><button class="close" id="close">×</button></div><div id="modalBadges" class="badges" style="margin-top:14px"></div><p id="modalDesc"></p><div class="modalmeta" id="modalMeta"></div><div class="actions" id="modalActions"></div></div></div>
+
 <script>
-const items=[
-{id:1,title:'Global Pharmacy Leadership Webinar',category:'online',type:'session',urgent:true,desc:'A practical introduction to leadership pathways and international opportunities for pharmacy students.',date:'Monday, 7:00 PM',organizer:'Sample student organization',links:[['Register','https://example.com/register'],['Join online','https://example.com/meeting']]},
-{id:2,title:'Student Research & Practice Conference',category:'inperson',type:'conference',urgent:false,desc:'A sample in-person conference card showing how venue and event details can be presented.',date:'18 January 2027',place:'Khartoum · Sample venue',organizer:'Sample conference team',links:[['Event details','https://example.com/conference']]},
-{id:3,title:'Global Health Internship Programme',category:'online',type:'internship',urgent:false,desc:'A sample internship listing. Eligibility and programme details can be expanded on the details view.',organizer:'Sample global health organization',deadline:'Application deadline: 30 January 2027',links:[['Apply','https://example.com/internship']]},
-{id:4,title:'Your Voice: Student Opportunities Survey',category:'voice',type:'survey',urgent:false,desc:'Share your priorities to help shape future learning and professional development activities.',organizer:'FPSA Opportunities Community',links:[['Complete survey','https://example.com/survey']]},
-{id:5,title:'Early-Career Medical Affairs Role',category:'online',type:'job',urgent:false,desc:'A sample job opportunity. The listing can show only the information and links supplied by the source.',organizer:'Sample employer',deadline:'Application deadline: 12 February 2027',links:[['View job & apply','https://example.com/job']]}
-];
-const catNames={online:'Online',inperson:'In-person','voice':'Your Voice'},typeNames={session:'Session / webinar',conference:'Conference',internship:'Internship',job:'Job',survey:'Survey'};let cat='all',type='all';
-document.getElementById('onlineCount').textContent=items.filter(x=>x.category==='online').length;
-const cards=document.getElementById('cards');function render(){const q=document.getElementById('search').value.toLowerCase().trim();const filtered=items.filter(x=>(cat==='all'||x.category===cat)&&(type==='all'||x.type===type)&&[x.title,x.desc,x.organizer,typeNames[x.type],catNames[x.category]].join(' ').toLowerCase().includes(q));cards.innerHTML='';document.getElementById('upcomingCount').textContent=items.length;if(!filtered.length){cards.innerHTML='<div class="empty">No matching opportunities. Try another search or reset the filters.</div>';return}filtered.forEach(x=>{const el=document.createElement('article');el.className='card';el.innerHTML=`<div class="badges"><span class="pill ${x.category}">${catNames[x.category]}</span><span class="pill type">${typeNames[x.type]}</span>${x.urgent?'<span class="pill urgent">Urgent</span>':''}</div><h3>${x.title}</h3><p class="desc">${x.desc}</p><div class="meta">${x.date?`<span>◷ <strong>Event:</strong> ${x.date}</span>`:''}${x.deadline?`<span class="deadline">⏳ <strong>Deadline:</strong> ${x.deadline.replace('Application deadline: ','')}</span>`:''}${x.place?`<span>⌖ ${x.place}</span>`:''}${x.organizer?`<span>◎ ${x.organizer}</span>`:''}</div><div class="actions"><button class="btn" data-details="${x.id}">View details</button>${x.links.map(l=>`<a class="btn secondary" href="${l[1]}" target="_blank" rel="noopener">${l[0]} ↗</a>`).join('')}</div>`;cards.appendChild(el)});}
-function setFilter(group,value){if(group==='category')cat=value;else type=value;document.querySelectorAll(`.filter[data-group="${group}"]`).forEach(b=>b.classList.toggle('active',b.dataset.value===value));render()}
-document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>setFilter(b.dataset.group,b.dataset.value)));document.getElementById('search').addEventListener('input',render);document.getElementById('reset').addEventListener('click',()=>{document.getElementById('search').value='';setFilter('category','all');setFilter('type','all')});
-const back=document.getElementById('modalback');function openDetails(id){const x=items.find(i=>i.id===id);document.getElementById('modalTitle').textContent=x.title;document.getElementById('modalBadges').innerHTML=`<span class="pill ${x.category}">${catNames[x.category]}</span><span class="pill type">${typeNames[x.type]}</span>${x.urgent?'<span class="pill urgent">Urgent</span>':''}`;document.getElementById('modalDesc').textContent=x.desc;let meta=[['Organizer',x.organizer],['Date & time',x.date],['Location',x.place],['Registration deadline',x.deadline]].filter(a=>a[1]);document.getElementById('modalMeta').innerHTML=meta.map(a=>`<div class="${a[0]==='Registration deadline'?'deadline-meta':''}"><b>${a[0]}</b>${a[1]}</div>`).join('');document.getElementById('modalActions').innerHTML=x.links.map(l=>`<a class="btn" href="${l[1]}" target="_blank" rel="noopener">${l[0]} ↗</a>`).join('');back.classList.add('show')};cards.addEventListener('click',e=>{const b=e.target.closest('[data-details]');if(b)openDetails(Number(b.dataset.details))});document.getElementById('close').onclick=()=>back.classList.remove('show');back.addEventListener('click',e=>{if(e.target===back)back.classList.remove('show')});render();
-</script></body></html>
+const DATA_URL = "https://script.google.com/macros/s/AKfycbwkMLz1E9NNdfZ4yc_e5r9XuSbcwSZQbXjWl-prdMIiFOY5Egvff8V2h6ueyEZS9voyjg/exec";
+
+const cards = document.getElementById("cards");
+const back = document.getElementById("modalback");
+
+let items = [];
+let recordings = [];
+let cat = "all";
+let type = "all";
+
+const catNames = {
+  online: "Online",
+  inperson: "In-Person",
+  voice: "Your Voice"
+};
+
+const typeNames = {
+  session: "Session / Webinar",
+  conference: "Conference",
+  internship: "Internship",
+  job: "Job",
+  survey: "Survey"
+};
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[c]);
+}
+
+function safeURL(value) {
+  try {
+    const url = new URL(value);
+    return ["https:", "http:"].includes(url.protocol)
+      ? url.href
+      : "";
+  } catch {
+    return "";
+  }
+}
+
+function normalizeCategory(value) {
+  const v = String(value || "").toLowerCase().trim();
+
+  if (v === "online") return "online";
+  if (v === "in-person" || v === "in person") return "inperson";
+  if (v === "your voice") return "voice";
+
+  return "";
+}
+
+function normalizeType(value) {
+  const v = String(value || "").toLowerCase().trim();
+
+  if (v.includes("session") || v.includes("webinar")) return "session";
+  if (v === "conference") return "conference";
+  if (v === "internship") return "internship";
+  if (v === "job") return "job";
+  if (v === "survey") return "survey";
+
+  return "";
+}
+
+function makeLinks(x) {
+  const links = [
+    ["Register", x.registrationLink],
+    ["Join online", x.meetingLink],
+    ["Apply / Complete form", x.applicationFormLink],
+    [x.additionalLinkLabel || "More information", x.additionalLink]
+  ];
+
+  return links
+    .filter(([label, url]) => label && safeURL(url))
+    .map(([label, url]) => ({
+      label,
+      url: safeURL(url)
+    }));
+}
+
+function formatEvent(x) {
+  return [x.eventDate, x.eventTime, x.timeZone]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+function hasExtraDetails(x) {
+  return Boolean(
+    x.fullDescription ||
+    x.eligibility ||
+    x.benefits
+  );
+}
+
+function updateStats() {
+  document.getElementById("upcomingCount").textContent = items.length;
+
+  document.getElementById("onlineCount").textContent =
+    items.filter(x => x.category === "online").length;
+
+  document.getElementById("recordedCount").textContent =
+    recordings.length;
+
+  document.querySelector(".archivehead .pill").textContent =
+    recordings.length + (recordings.length === 1 ? " recording" : " recordings");
+}
+
+function render() {
+  const q = document.getElementById("search").value
+    .toLowerCase().trim();
+
+  const filtered = items.filter(x => {
+    const matchesCategory = cat === "all" || x.category === cat;
+    const matchesType = type === "all" || x.type === type;
+
+    const searchable = [
+      x.title,
+      x.shortDescription,
+      x.fullDescription,
+      x.organizer,
+      x.eligibility,
+      x.benefits,
+      x.locationPlatform,
+      typeNames[x.type],
+      catNames[x.category]
+    ].join(" ").toLowerCase();
+
+    return matchesCategory && matchesType && searchable.includes(q);
+  });
+
+  if (!filtered.length) {
+    cards.innerHTML =
+      '<div class="empty">No matching opportunities. Try another search or reset the filters.</div>';
+    return;
+  }
+
+  cards.innerHTML = filtered.map((x, index) => {
+    const event = formatEvent(x);
+    const deadline = x.registrationDeadline;
+    const location = x.locationPlatform;
+
+    const links = makeLinks(x);
+
+    return `
+      <article class="card">
+        <div class="badges">
+          <span class="pill ${x.category}">${esc(catNames[x.category])}</span>
+          <span class="pill type">${esc(typeNames[x.type])}</span>
+          ${x.urgent ? '<span class="pill urgent">Urgent</span>' : ""}
+        </div>
+
+        <h3>${esc(x.title)}</h3>
+
+        ${x.shortDescription
+          ? `<p class="desc">${esc(x.shortDescription)}</p>`
+          : ""}
+
+        <div class="meta">
+          ${event
+            ? `<span>◷ <strong>Event:</strong> ${esc(event)}</span>`
+            : ""}
+
+          ${deadline
+            ? `<span class="deadline">⏳ <strong>Deadline:</strong> ${esc(deadline)}</span>`
+            : ""}
+
+          ${location
+            ? `<span>⌖ ${esc(location)}</span>`
+            : ""}
+
+          ${x.organizer
+            ? `<span>◎ ${esc(x.organizer)}</span>`
+            : ""}
+        </div>
+
+        <div class="actions">
+          ${hasExtraDetails(x)
+            ? `<button class="btn" data-details="${index}">View Full Details</button>`
+            : ""}
+
+          ${links.map(l =>
+            `<a class="btn secondary" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)} ↗</a>`
+          ).join("")}
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function renderRecordings() {
+  const box = document.querySelector(".archivebox");
+
+  if (!recordings.length) {
+    box.innerHTML = `
+      <div class="archivehead">
+        <div>
+          <h2>Recorded Sessions</h2>
+          <p>Catch up on selected sessions you may have missed.</p>
+        </div>
+        <span class="pill">0 recordings</span>
+      </div>
+      <div class="empty">No recorded sessions available yet.</div>
+    `;
+    return;
+  }
+
+  box.innerHTML = `
+    <div class="archivehead">
+      <div>
+        <h2>Recorded Sessions</h2>
+        <p>Catch up on selected sessions you may have missed.</p>
+      </div>
+      <span class="pill">${recordings.length} recordings</span>
+    </div>
+
+    ${recordings.map(x => `
+      <div class="recording">
+        <div>
+          <h3>${esc(x.title)}</h3>
+          <p>
+            ${esc(x.category === "online" ? "Online" : x.category === "inperson" ? "In-Person" : "Your Voice")}
+            ${x.eventDate ? " · " + esc(x.eventDate) : ""}
+          </p>
+        </div>
+        <a href="${esc(safeURL(x.recordingLink))}"
+           target="_blank"
+           rel="noopener noreferrer">
+          Watch recording ↗
+        </a>
+      </div>
+    `).join("")}
+  `;
+}
+
+function openDetails(index) {
+  const x = items[index];
+  if (!x) return;
+
+  document.getElementById("modalTitle").textContent = x.title;
+
+  document.getElementById("modalBadges").innerHTML = `
+    <span class="pill ${x.category}">${esc(catNames[x.category])}</span>
+    <span class="pill type">${esc(typeNames[x.type])}</span>
+    ${x.urgent ? '<span class="pill urgent">Urgent</span>' : ""}
+  `;
+
+  document.getElementById("modalDesc").textContent =
+    x.fullDescription || "";
+
+  const meta = [
+    ["Organizer", x.organizer],
+    ["Eligibility", x.eligibility],
+    ["Benefits", x.benefits],
+    ["Event date & time", formatEvent(x)],
+    ["Location / Platform", x.locationPlatform],
+    ["Registration deadline", x.registrationDeadline]
+  ].filter(a => a[1]);
+
+  document.getElementById("modalMeta").innerHTML =
+    meta.map(([label, value]) => `
+      <div class="${label === "Registration deadline" ? "deadline-meta" : ""}">
+        <b>${esc(label)}</b>
+        ${esc(value)}
+      </div>
+    `).join("");
+
+  document.getElementById("modalActions").innerHTML =
+    makeLinks(x).map(l => `
+      <a class="btn" href="${esc(l.url)}"
+         target="_blank" rel="noopener noreferrer">
+        ${esc(l.label)} ↗
+      </a>
+    `).join("");
+
+  back.classList.add("show");
+}
+
+function setFilter(group, value) {
+  if (group === "category") cat = value;
+  else type = value;
+
+  document.querySelectorAll(`.filter[data-group="${group}"]`)
+    .forEach(b => b.classList.toggle("active", b.dataset.value === value));
+
+  render();
+}
+
+document.querySelectorAll(".filter").forEach(b => {
+  b.addEventListener("click", () =>
+    setFilter(b.dataset.group, b.dataset.value)
+  );
+});
+
+document.getElementById("search").addEventListener("input", render);
+
+document.getElementById("reset").addEventListener("click", () => {
+  document.getElementById("search").value = "";
+  setFilter("category", "all");
+  setFilter("type", "all");
+});
+
+cards.addEventListener("click", e => {
+  const button = e.target.closest("[data-details]");
+  if (button) openDetails(Number(button.dataset.details));
+});
+
+document.getElementById("close").onclick = () =>
+  back.classList.remove("show");
+
+back.addEventListener("click", e => {
+  if (e.target === back) back.classList.remove("show");
+});
+
+function showError(message) {
+  cards.innerHTML = `<div class="empty">${esc(message)}</div>`;
+}
+
+function loadOpportunities() {
+  const callbackName = "receiveOpportunityData";
+
+  window[callbackName] = function(data) {
+    delete window[callbackName];
+
+    if (!data || !Array.isArray(data.opportunities) ||
+        !Array.isArray(data.recordedSessions)) {
+      showError("The opportunity data could not be read. Please try again later.");
+      return;
+    }
+
+    items = data.opportunities.map(x => ({
+      ...x,
+      category: normalizeCategory(x.category),
+      type: normalizeType(x.type)
+    })).filter(x => x.title && x.category && x.type);
+
+    recordings = data.recordedSessions.map(x => ({
+      ...x,
+      category: normalizeCategory(x.category),
+      type: normalizeType(x.type)
+    })).filter(x => x.title && safeURL(x.recordingLink));
+
+    updateStats();
+    render();
+    renderRecordings();
+
+    const sampleLabel = document.querySelector(".footer span");
+    if (sampleLabel) sampleLabel.textContent = "Live opportunity feed";
+  };
+
+  const script = document.createElement("script");
+
+  script.src = DATA_URL + "?callback=" + callbackName;
+  script.onerror = () => showError(
+    "Unable to load opportunities. Please refresh the page and try again."
+  );
+
+  document.head.appendChild(script);
+
+  setTimeout(() => {
+    if (window[callbackName]) {
+      delete window[callbackName];
+      showError("The opportunity feed is taking too long to respond. Please try again.");
+    }
+  }, 20000);
+}
+
+updateStats();
+renderRecordings();
+showError("Loading opportunities...");
+loadOpportunities();
+</script>
+</body></html>
